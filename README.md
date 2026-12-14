@@ -9,6 +9,22 @@ selecionada.
 - Serviços `failed` aparecem no topo, em vermelho.
 - Ações de sistema passam por `pkexec` ou `sudo`. O terminal é liberado para a senha e volta em seguida.
 
+## Instalação em uma linha
+
+Com o GitHub CLI autenticado (`gh auth login`):
+
+```sh
+gh api repos/floatingskies/services/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
+```
+
+O script baixa o código, compila e instala o binário em `~/.local/bin`.
+Ele avisa se essa pasta não estiver no `PATH`. O repositório é privado, por
+isso o comando usa `gh`; quando ele for público, também funciona:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/floatingskies/services/main/install.sh | sh
+```
+
 ## Compilar e instalar
 
 Precisa de Go 1.24.2 ou mais novo.
