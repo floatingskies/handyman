@@ -1,4 +1,4 @@
-// Package sys wraps the external commands arch-ops relies on.
+// Package sys wraps the external commands relies on.
 package sys
 
 import (
@@ -92,7 +92,7 @@ func PermissionDenied(text string) bool {
 }
 
 // elevate builds a command that runs with administrator rights: directly when
-// arch-ops runs as root, otherwise through pkexec or sudo.
+// runs as root, otherwise through pkexec or sudo.
 func elevate(name string, args ...string) (*exec.Cmd, error) {
 	path, err := exec.LookPath(name)
 	if err != nil {

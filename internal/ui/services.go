@@ -8,7 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/floatingskies/arch-ops-services/internal/sys"
+	"github.com/floatingskies/services/internal/sys"
 )
 
 type servicesLoadedMsg struct {

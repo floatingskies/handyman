@@ -1,4 +1,4 @@
-APP      ?= arch-ops-services
+APP      ?= services
 PREFIX   ?= /usr/local
 BINDIR   ?= $(PREFIX)/bin
 GO       ?= go

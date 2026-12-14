@@ -155,7 +155,7 @@ func (a *App) View() string {
 }
 
 func (a *App) header(w int) string {
-	left := a.th.Accent.Render(" arch-ops ") + a.th.Muted.Render("│") + a.th.Text.Render(" services ")
+	left := a.th.Accent.Render(" services ")
 	right := a.th.Muted.Render("? help ")
 	if a.svc.loading {
 		right = a.sp.View() + " "
@@ -183,7 +183,7 @@ func (a *App) helpBar(w int) string {
 	return fit(" "+help, w)
 }
 
-const globalHelp = `arch-ops services — keys
+const globalHelp = `services — keys
 
  s / x / r         start / stop / restart the unit
  e                 enable or disable it at boot

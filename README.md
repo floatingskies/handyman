@@ -1,4 +1,4 @@
-# arch-ops-services
+# services
 
 TUI leve para serviços systemd no Arch Linux + Hyprland. Lista as units de
 sistema e de usuário, destaca as que falharam e mostra o journal da unit
@@ -14,7 +14,7 @@ selecionada.
 Precisa de Go 1.24.2 ou mais novo.
 
 ```sh
-make build                 # gera bin/arch-ops-services
+make build                 # gera bin/services
 make install               # instala em /usr/local/bin (pede sudo)
 make install PREFIX=$HOME/.local   # instala em ~/.local/bin
 make run
@@ -42,15 +42,15 @@ Units de usuário aparecem com `@` antes do nome.
 ## Hyprland
 
 ```ini
-windowrulev2 = float, class:^(arch-ops-services)$
-windowrulev2 = size 1000 650, class:^(arch-ops-services)$
-windowrulev2 = center, class:^(arch-ops-services)$
-windowrulev2 = suppressevent maximize, class:^(arch-ops-services)$
+windowrulev2 = float, class:^(services)$
+windowrulev2 = size 1000 650, class:^(services)$
+windowrulev2 = center, class:^(services)$
+windowrulev2 = suppressevent maximize, class:^(services)$
 
-bind = SUPER SHIFT, S, exec, foot -a arch-ops-services -e arch-ops-services
+bind = SUPER SHIFT, S, exec, foot -a services -e services
 ```
 
-Para Alacritty, use `alacritty --class arch-ops-services -e arch-ops-services`.
+Para Alacritty, use `alacritty --class services -e services`.
 O valor de `class:` precisa ser igual ao app-id do terminal.
 
 Se a sua versão do Hyprland avisar que `windowrulev2` é antigo, use a sintaxe
@@ -61,24 +61,24 @@ equivalente dela; os nomes das regras são os mesmos.
 Em `~/.config/waybar/config`:
 
 ```json
-"custom/arch-ops-services": {
+"custom/services": {
     "format": "󰒓",
     "tooltip": true,
-    "tooltip-format": "arch-ops services",
-    "on-click": "foot -a arch-ops-services -e arch-ops-services"
+    "tooltip-format": "services",
+    "on-click": "foot -a services -e services"
 }
 ```
 
-Inclua `"custom/arch-ops-services"` em `modules-right` (ou `modules-left`).
+Inclua `"custom/services"` em `modules-right` (ou `modules-left`).
 No `style.css`:
 
 ```css
-#custom-arch-ops-services {
+#custom-services {
     padding: 0 10px;
     color: @foreground;
 }
 
-#custom-arch-ops-services:hover {
+#custom-services:hover {
     background: @background-alt;
 }
 ```
