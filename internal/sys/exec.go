@@ -1,4 +1,4 @@
-// Package sys wraps the external commands relies on.
+// Package sys wraps the external commands the app relies on.
 package sys
 
 import (
@@ -28,6 +28,7 @@ func Run(timeout time.Duration, name string, args ...string) (string, error) {
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, name, args...)
+	cmd.WaitDelay = 2 * time.Second
 	cmd.Env = append(os.Environ(),
 		"LC_ALL=C",
 		"LANG=C",
@@ -70,29 +71,11 @@ func FirstLine(s string) string {
 	return ""
 }
 
-// PermissionDenied guesses whether the error text is an access problem.
-func PermissionDenied(text string) bool {
-	l := strings.ToLower(text)
-	for _, needle := range []string{
-		"permission denied",
-		"not permitted",
-		"operation not permitted",
-		"must be root",
-		"are you root",
-		"sem permiss",
-		"no permissions",
-		"access denied",
-		"you need to be root",
-	} {
-		if strings.Contains(l, needle) {
-			return true
-		}
-	}
-	return false
-}
+// elevationTools lists the supported privilege helpers in preference order.
+var elevationTools = []string{"pkexec", "sudo", "doas", "run0"}
 
 // elevate builds a command that runs with administrator rights: directly when
-// runs as root, otherwise through pkexec or sudo.
+// already root, otherwise through pkexec, sudo, doas or run0.
 func elevate(name string, args ...string) (*exec.Cmd, error) {
 	path, err := exec.LookPath(name)
 	if err != nil {
@@ -101,13 +84,18 @@ func elevate(name string, args ...string) (*exec.Cmd, error) {
 	if os.Geteuid() == 0 {
 		return exec.Command(path, args...), nil
 	}
-	for _, tool := range []string{"pkexec", "sudo"} {
+	for _, tool := range elevationTools {
 		helper, err := exec.LookPath(tool)
-		if err == nil {
-			return exec.Command(helper, append([]string{path}, args...)...), nil
+		if err != nil {
+			continue
 		}
+		helperArgs := []string{path}
+		if tool != "pkexec" {
+			helperArgs = append([]string{"--"}, helperArgs...)
+		}
+		return exec.Command(helper, append(helperArgs, args...)...), nil
 	}
-	return nil, errors.New("root required: install polkit (pkexec) or sudo")
+	return nil, errors.New("root required: install polkit (pkexec), sudo, doas or run0")
 }
 
 // Privileged builds a command that runs with administrator rights.
@@ -125,7 +113,7 @@ func ElevationTool() string {
 	if os.Geteuid() == 0 {
 		return "root"
 	}
-	for _, tool := range []string{"pkexec", "sudo"} {
+	for _, tool := range elevationTools {
 		if Exists(tool) {
 			return tool
 		}
@@ -133,25 +121,7 @@ func ElevationTool() string {
 	return ""
 }
 
-// RunSudoN runs a command without a password prompt. It only succeeds when
-// sudo has a cached ticket or a NOPASSWD rule.
-func RunSudoN(timeout time.Duration, name string, args ...string) (string, error) {
-	if !Exists("sudo") {
-		return "", ErrNotFound
-	}
-	return Run(timeout, "sudo", append([]string{"-n", name}, args...)...)
-}
-
 // Quote single-quotes a string for /bin/sh.
 func Quote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
-}
-
-// JoinQuoted single-quotes every item and joins them with spaces.
-func JoinQuoted(items []string) string {
-	parts := make([]string, 0, len(items))
-	for _, item := range items {
-		parts = append(parts, Quote(item))
-	}
-	return strings.Join(parts, " ")
 }

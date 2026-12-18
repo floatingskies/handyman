@@ -8,7 +8,7 @@ import (
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/floatingskies/services/internal/sys"
+	"github.com/floatingskies/handyman/internal/sys"
 )
 
 type servicesLoadedMsg struct {
@@ -237,7 +237,7 @@ func (t *servicesView) key(key tea.KeyMsg) tea.Cmd {
 	return nil
 }
 
-// runAction hands the terminal to systemctl and reports the result back.
+// runAction hands the terminal to the init tool and reports the result back.
 func (t *servicesView) runAction(svc sys.Service, action string) tea.Cmd {
 	cmd, err := sys.ServiceActionCmd(svc, action)
 	if err != nil {
@@ -290,7 +290,7 @@ func (t *servicesView) confirmEnable(m serviceEnabledMsg) tea.Cmd {
 	}
 	if !enabled && (m.state == "static" || m.state == "alias") {
 		return t.app.openModal(newInfo("Enable service",
-			fmt.Sprintf("%s is %s.\n\nsystemd manages this unit itself, so enable and disable have no effect.", m.svc.Name, m.state)))
+			fmt.Sprintf("%s is %s.\n\nThe init system manages this service itself, so enable and disable have no effect.", m.svc.Name, m.state)))
 	}
 	svc := m.svc
 	body := fmt.Sprintf("%s\n\nCurrent enablement: %s\n%s this unit at boot?", svc.Name, m.state, sentence(action))
@@ -467,9 +467,9 @@ func (t *servicesView) logsView(w, h int) string {
 	case t.logErr != nil:
 		content = t.app.th.Danger.Render(wrapText(t.logErr.Error(), innerW))
 	case t.logText == "" && t.loading:
-		content = t.app.th.Muted.Render("reading the journal…")
+		content = t.app.th.Muted.Render("reading logs…")
 	case t.logText == "":
-		content = t.app.th.Muted.Render("select a service to read its journal")
+		content = t.app.th.Muted.Render("select a service to read its logs")
 	default:
 		content = t.logText
 	}

@@ -1,4 +1,4 @@
-module github.com/floatingskies/services
+module github.com/floatingskies/handyman
 
 go 1.24.2
 

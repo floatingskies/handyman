@@ -7,6 +7,8 @@ import (
 	"github.com/charmbracelet/bubbles/spinner"
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
+
+	"github.com/floatingskies/handyman/internal/sys"
 )
 
 type clearStatusMsg struct{ seq int }
@@ -19,11 +21,12 @@ func logsTick() tea.Cmd {
 
 // App is the root Bubble Tea model.
 type App struct {
-	th  Theme
-	w   int
-	h   int
-	sp  spinner.Model
-	svc servicesView
+	th        Theme
+	w         int
+	h         int
+	sp        spinner.Model
+	svc       servicesView
+	initLabel string
 
 	modal     *modal
 	status    string
@@ -34,6 +37,7 @@ type App struct {
 // New builds the application model.
 func New() *App {
 	a := &App{th: NewTheme(), w: 100, h: 30}
+	a.initLabel = sys.Init().Label()
 	a.sp = spinner.New(spinner.WithSpinner(spinner.MiniDot), spinner.WithStyle(a.th.Accent))
 	a.svc = newServicesView(a)
 	return a
@@ -155,10 +159,13 @@ func (a *App) View() string {
 }
 
 func (a *App) header(w int) string {
-	left := a.th.Accent.Render(" services ")
-	right := a.th.Muted.Render("? help ")
+	left := a.th.Accent.Render(" handyman ")
+	right := a.th.Muted.Render(a.initLabel + " · ? help ")
 	if a.svc.loading {
-		right = a.sp.View() + " "
+		right = a.sp.View() + " " + right
+	}
+	if lipgloss.Width(left)+lipgloss.Width(right)+2 > w {
+		right = a.th.Muted.Render("? help ")
 	}
 	if lipgloss.Width(left)+lipgloss.Width(right)+2 > w {
 		right = ""
@@ -183,17 +190,21 @@ func (a *App) helpBar(w int) string {
 	return fit(" "+help, w)
 }
 
-const globalHelp = `services — keys
+const globalHelp = `handyman — keys
 
- s / x / r         start / stop / restart the unit
+ s / x / r         start / stop / restart the service
  e                 enable or disable it at boot
  j / k, arrows     move the selection
  g / G             first / last service
  /                 filter by name, state or description
- J / K             scroll the journal
- R                 reload the unit list
+ J / K             scroll the logs
+ R                 reload the service list
  y / n             accept / cancel a confirmation
  q / ctrl+c        quit
 
-System units use pkexec or sudo. The terminal is handed over
-for the password prompt, then the list comes back.`
+handyman detects systemd, OpenRC, runit, dinit, s6-rc,
+SysVinit and launchd. System actions use pkexec, sudo,
+doas or run0. The terminal is handed over for the password
+prompt, then the list comes back.
+
+Use --doctor to inspect the detected distro and init system.`
