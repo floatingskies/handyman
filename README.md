@@ -4,6 +4,8 @@ TUI leve para gerenciar serviços em qualquer distribuição Linux (e macOS).
 Detecta o init system, lista os serviços, destaca os que falharam e mostra os
 logs do serviço selecionado.
 
+Site: https://floatingskies.github.io/handyman/
+
 - Bubble Tea (Elm), Lip Gloss e Bubbles.
 - Apenas cores ANSI 16: herda o tema do terminal (Tokyo Night, Catppuccin, Gruvbox, Nord, Pywal…).
 - Serviços `failed` aparecem no topo, em vermelho.

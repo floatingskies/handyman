@@ -1,0 +1,12 @@
+# Route table for the Handyman site.
+base_url = "/handyman"
+title = "Handyman"
+description = "A small TUI service manager for systemd, OpenRC, runit, dinit, s6-rc, SysVinit and launchd."
+lang = "en"
+url = "https://floatingskies.github.io/handyman"
+
+[[routes]]
+path = "/"
+controller = "home"
+title = "Home"
+nav = true

@@ -1,0 +1,111 @@
+{% extends "layouts/application.html" %}
+
+{% block content %}
+  <section class="hero">
+    <p class="eyebrow">TUI service manager</p>
+    <h1>Services, whichever init you run.</h1>
+    <p class="lead">
+      Handyman is a small terminal UI for <strong>systemd</strong>, <strong>OpenRC</strong>,
+      <strong>runit</strong>, <strong>dinit</strong>, <strong>s6-rc</strong>,
+      <strong>SysVinit</strong> and <strong>launchd</strong>. It lists services, puts
+      failures at the top, and shows logs without leaving the keyboard.
+    </p>
+    <p class="actions">
+      <a class="button" href="#install">Install in one line</a>
+      <a class="button ghost" href="https://github.com/floatingskies/handyman">Source on GitHub</a>
+    </p>
+    <p class="meta-line">Linux · macOS · Go · ANSI 16 colours</p>
+  </section>
+
+  <section class="terminal-wrap">
+    <pre class="tui" aria-label="Handyman running in a terminal">┏━[ HANDYMAN ]━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+  Linux · systemd · root@host                            12 services · 1 failed
+┏━ SERVICES · 12 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓ ┏━ LOGS · nginx.service ━━━━━━━━━━━━━┓
+┃ ● 01 nginx.service              failed      ┃ ┃● Failed to start A high performance┃
+┃   02 sshd.service               running     ┃ ┃  web server and reverse proxy.      ┃
+┃   03 NetworkManager.service     running     ┃ ┃                                     ┃
+┃   04 bluetooth.service          running     ┃ ┃  nginx.service: Main process exited ┃
+┃   05 cups.service               running     ┃ ┃  code=exited, status=1/FAILURE      ┃
+┃                                             ┃ ┃                                     ┃
+┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛ ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+● nginx.service failed · s start  x stop  r restart  e enable  R reload  q quit</pre>
+  </section>
+
+  <section class="section">
+    <h2>What it does</h2>
+    <div class="cards">
+      <article class="card">
+        <h3>One UI, seven inits</h3>
+        <p>Handyman detects the init system and talks to it directly: systemd, OpenRC, runit, dinit, s6-rc, SysVinit or launchd.</p>
+      </article>
+      <article class="card">
+        <h3>Failures first</h3>
+        <p>Failed services sort to the top in red, so the problem is visible as soon as the window opens.</p>
+      </article>
+      <article class="card">
+        <h3>Logs beside the list</h3>
+        <p>Select a unit and read its recent logs in the same view. Press <code>J</code> / <code>K</code> to scroll.</p>
+      </article>
+      <article class="card">
+        <h3>Safe elevation</h3>
+        <p>Root actions use <code>pkexec</code>, <code>sudo</code>, <code>doas</code> or <code>run0</code>. The terminal is released for the password.</p>
+      </article>
+      <article class="card">
+        <h3>Follows your terminal</h3>
+        <p>Only ANSI 16 colours are used, so Handyman inherits Tokyo Night, Catppuccin, Gruvbox, Nord, Pywal and other terminal themes.</p>
+      </article>
+      <article class="card">
+        <h3>Useful in scripts too</h3>
+        <p><code>--doctor</code> checks the distro, init, elevation tools and backend. <code>--list</code> prints services and exits.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section" id="install">
+    <h2>Install</h2>
+    <p>One line downloads the code, builds the binary and installs it to <code>~/.local/bin</code>:</p>
+    <pre class="code"><code>curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/floatingskies/handyman/main/install.sh | sh</code></pre>
+    <p class="muted">Check what Handyman finds on this machine:</p>
+    <pre class="code"><code>handyman --doctor</code></pre>
+    <p>Requires Go 1.24.2 or newer to build from source.</p>
+    <p class="actions">
+      <a class="button" href="https://github.com/floatingskies/handyman">Read the README</a>
+      <a class="button ghost" href="https://github.com/floatingskies/handyman/releases">Releases</a>
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Command line</h2>
+    <pre class="code"><code>handyman --doctor          # distro, init, elevation and tools
+handyman --list            # list services and exit
+handyman --init openrc     # force an init backend
+handyman --version</code></pre>
+  </section>
+
+  <section class="section" id="keys">
+    <h2>Keys</h2>
+    <table class="keys">
+      <tbody>
+        <tr><td><code>s</code> / <code>x</code> / <code>r</code></td><td>start / stop / restart the service</td></tr>
+        <tr><td><code>e</code></td><td>enable or disable at boot</td></tr>
+        <tr><td><code>j</code> / <code>k</code>, arrows</td><td>move through the list</td></tr>
+        <tr><td><code>g</code> / <code>G</code></td><td>top / bottom</td></tr>
+        <tr><td><code>/</code></td><td>filter by name, state or description</td></tr>
+        <tr><td><code>J</code> / <code>K</code></td><td>scroll the logs</td></tr>
+        <tr><td><code>R</code></td><td>reload the list</td></tr>
+        <tr><td><code>Esc</code></td><td>clear filter, close dialog</td></tr>
+        <tr><td><code>y</code> / <code>n</code></td><td>confirm / cancel</td></tr>
+        <tr><td><code>q</code>, <code>Ctrl+C</code></td><td>quit</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="section">
+    <h2>Also from floatingskies</h2>
+    <ul class="list">
+      <li><a href="https://floatingskies.github.io/yogurt/">Yogurt</a> — package and maintenance TUI for Arch-family systems.</li>
+      <li><a href="https://floatingskies.github.io/mangoamp/">Mangoamp</a> — always-on radio for the terminal.</li>
+      <li><a href="https://github.com/floatingskies/handyman">Handyman source</a> — issues and contributions.</li>
+    </ul>
+  </section>
+{% endblock %}
